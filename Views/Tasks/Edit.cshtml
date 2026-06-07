@@ -1,0 +1,96 @@
+@model AspNetMvcApp.Models.Task
+
+@{
+    ViewData["Title"] = "Edit Task";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Edit Task
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post" novalidate class="needs-validation">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedDate" />
+                        <input type="hidden" asp-for="IsDeleted" />
+
+                        <div class="alert alert-info">
+                            <small>
+                                <strong>Created:</strong> @Model.CreatedDate.ToString("MMM dd, yyyy HH:mm") |
+                                <strong>Last Updated:</strong> @Model.LastUpdatedDate.ToString("MMM dd, yyyy HH:mm")
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label">Task Title <span class="text-danger">*</span></label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter task title">
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter task description..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Status" class="form-label">Status <span class="text-danger">*</span></label>
+                                    <select asp-for="Status" class="form-select">
+                                        <option value="@AspNetMvcApp.Models.TaskStatus.Pending" selected="@(Model.Status == AspNetMvcApp.Models.TaskStatus.Pending)">Pending</option>
+                                        <option value="@AspNetMvcApp.Models.TaskStatus.InProgress" selected="@(Model.Status == AspNetMvcApp.Models.TaskStatus.InProgress)">In Progress</option>
+                                        <option value="@AspNetMvcApp.Models.TaskStatus.Completed" selected="@(Model.Status == AspNetMvcApp.Models.TaskStatus.Completed)">Completed</option>
+                                        <option value="@AspNetMvcApp.Models.TaskStatus.OnHold" selected="@(Model.Status == AspNetMvcApp.Models.TaskStatus.OnHold)">On Hold</option>
+                                    </select>
+                                    <span asp-validation-for="Status" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                    <select asp-for="Priority" class="form-select">
+                                        <option value="@AspNetMvcApp.Models.Priority.Low" selected="@(Model.Priority == AspNetMvcApp.Models.Priority.Low)">Low</option>
+                                        <option value="@AspNetMvcApp.Models.Priority.Medium" selected="@(Model.Priority == AspNetMvcApp.Models.Priority.Medium)">Medium</option>
+                                        <option value="@AspNetMvcApp.Models.Priority.High" selected="@(Model.Priority == AspNetMvcApp.Models.Priority.High)">High</option>
+                                        <option value="@AspNetMvcApp.Models.Priority.Critical" selected="@(Model.Priority == AspNetMvcApp.Models.Priority.Critical)">Critical</option>
+                                    </select>
+                                    <span asp-validation-for="Priority" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DueDate" class="form-label">Due Date</label>
+                            <input asp-for="DueDate" type="datetime-local" class="form-control">
+                            <span asp-validation-for="DueDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Task
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

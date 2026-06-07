@@ -1,0 +1,175 @@
+@model IEnumerable<AspNetMvcApp.Models.Task>
+
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-4">
+                <i class="fas fa-tasks"></i> Task Manager
+            </h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Create" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> Add New Task
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i>
+            <strong>No tasks yet!</strong> Create your first task to get started.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@task.Title</strong>
+                                @if (!string.IsNullOrEmpty(task.Description))
+                                {
+                                    <br />
+                                    <small class="text-muted">@task.Description</small>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @GetStatusBadgeClass(task.Status)">
+                                    @task.Status.ToString()
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @GetPriorityBadgeClass(task.Priority)">
+                                    @task.Priority.ToString()
+                                </span>
+                            </td>
+                            <td>
+                                @if (task.DueDate.HasValue)
+                                {
+                                    <span class="@(task.DueDate.Value.Date < DateTime.Now.Date ? "text-danger fw-bold" : "")">
+                                        @task.DueDate.Value.ToString("MMM dd, yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <small>@task.CreatedDate.ToString("MMM dd, yyyy")</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-outline-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Task Summary</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <p class="text-muted">Total Tasks</p>
+                                    <h3>@Model.Count()</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <p class="text-muted">Completed</p>
+                                    <h3 class="text-success">@Model.Count(t => t.Status == AspNetMvcApp.Models.TaskStatus.Completed)</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <p class="text-muted">In Progress</p>
+                                    <h3 class="text-info">@Model.Count(t => t.Status == AspNetMvcApp.Models.TaskStatus.InProgress)</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-box">
+                                    <p class="text-muted">Pending</p>
+                                    <h3 class="text-warning">@Model.Count(t => t.Status == AspNetMvcApp.Models.TaskStatus.Pending)</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stat-box {
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            margin-bottom: 10px;
+        }
+        
+        .stat-box h3 {
+            margin-bottom: 0;
+            font-weight: bold;
+        }
+    </style>
+}
+
+@functions {
+    private string GetStatusBadgeClass(AspNetMvcApp.Models.TaskStatus status)
+    {
+        return status switch
+        {
+            AspNetMvcApp.Models.TaskStatus.Completed => "bg-success",
+            AspNetMvcApp.Models.TaskStatus.InProgress => "bg-info",
+            AspNetMvcApp.Models.TaskStatus.OnHold => "bg-warning",
+            AspNetMvcApp.Models.TaskStatus.Pending => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetPriorityBadgeClass(AspNetMvcApp.Models.Priority priority)
+    {
+        return priority switch
+        {
+            AspNetMvcApp.Models.Priority.Critical => "bg-danger",
+            AspNetMvcApp.Models.Priority.High => "bg-orange",
+            AspNetMvcApp.Models.Priority.Medium => "bg-info",
+            AspNetMvcApp.Models.Priority.Low => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+}
